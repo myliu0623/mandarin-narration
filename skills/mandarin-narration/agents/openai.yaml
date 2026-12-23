@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文长篇朗读"
+  short_description: "按句意校对中文长篇语音合成的断句、读音和音色，保留可复查的选段依据"
+  default_prompt: "用 $mandarin-narration 检查这段试读的专名、引语和断句，给出能用耳朵验证的修改建议。"

@@ -1,0 +1,5 @@
+[
+  {"id":"square", "audio":"../docs/audio/1-moved.wav", "why":"缩短地名中的停顿。"},
+  {"id":"rain", "audio":"../docs/audio/2-moved.wav", "why":"先结束对天气的描述。"},
+  {"id":"letter", "audio":"../docs/audio/3-moved.wav", "why":"给标题和正文之间多留一点时间。"}
+]

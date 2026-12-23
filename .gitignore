@@ -1,0 +1,17 @@
+*
+!*/
+!.gitignore
+!README.md
+!*.md
+!tools/*.py
+!training/*.py
+!training/requirements.txt
+!tests/*.py
+!examples/*.json
+!docs/index.html
+!docs/audio/*.wav
+!skills/mandarin-narration/agents/openai.yaml
+/private/
+/out/
+.venv/
+__pycache__/

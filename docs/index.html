@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f6f0">
+<title>听见停顿 · 中文朗读实验</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f8f6f0;--paper:#fffefa;--ink:#1b302c;--dim:#536560;--line:#d9dcd4;--green:#086653;--bright:#f47749;--hint:#e5f1ea}
+html{font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg)}
+body{margin:0}
+main,header,footer{width:min(830px,92%);margin:auto}
+header,footer,.line,.tabs,.track,nav{display:flex;align-items:center}
+header,footer,.line{justify-content:space-between;gap:14px}
+header{height:77px;border-bottom:1px solid var(--line)}
+header strong{font-weight:750;display:flex;align-items:center;gap:10px;letter-spacing:.06em}
+nav{gap:22px;font-size:14px}
+a{color:var(--green);text-underline-offset:4px}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);color:inherit;background:none;border-radius:10px;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #ca5721;outline-offset:4px}
+button:not(:disabled):hover{border-color:var(--green)}
+button:disabled{cursor:default;opacity:.55}
+h1,h2,blockquote{font-family:ui-serif,"Songti SC",STSong,"Noto Serif CJK SC",serif}
+h1{font-weight:700;font-size:clamp(29px,5.7vw,51px);text-wrap:balance;margin:40px 0 6px;line-height:1.34;letter-spacing:-.03em}
+h1 em{font-style:normal;color:var(--green)}
+p{margin:0;color:var(--dim)}
+.intro{font-size:16px}
+.sheet{margin:28px 0 34px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 15px #1b302c05}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.tabs button{padding:15px 6px;color:var(--dim);font-size:15px;border:0;border-radius:0;border-bottom:3px solid transparent}
+.tabs .active{color:var(--green);font-weight:700;border-bottom-color:var(--green)}
+.tabs span{font:13px ui-monospace,monospace;margin-right:8px}
+.panel{padding:clamp(16px,4.5vw,38px);padding-top:25px}
+blockquote{font-size:clamp(21px,3.4vw,28px);font-weight:600;line-height:1.5;margin:0 0 6px;text-wrap:balance}
+.hint{font-size:14px;margin-bottom:18px}
+.track{width:100%;gap:16px;padding:13px 18px;margin:10px 0;background:#f5f6f1;text-align:left}
+.play{display:grid;place-items:center;border-radius:100%;width:40px;aspect-ratio:1;color:white;background:var(--green);flex-shrink:0}
+.play svg{width:20px}
+.track b{font-size:18px}
+.track small{font:13px ui-monospace,monospace;color:var(--dim)}
+canvas{flex:1;min-width:0;width:0;height:56px}
+.track.playing{border-color:var(--green);background:var(--hint)}
+#question{font-weight:600;margin:22px 0 10px}
+.vote{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.vote button{font-weight:600;font-size:15px;min-height:45px}
+.vote .chosen,#next{background:var(--green);color:white;border-color:var(--green);opacity:1}
+#feedback{font-size:13px;color:var(--dim);margin:12px 0 0;min-height:21px}
+#reveal{margin-top:16px;padding:20px;background:var(--hint);border-radius:12px}
+h2{font-size:25px;line-height:1.4;margin:0 0 12px}
+#reveal h2{font-size:21px}
+#reveal p{color:var(--ink)}
+#next{padding:8px 16px;font-size:14px;margin-top:16px}
+table{width:100%;margin:12px 0;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:6px 3px;border-bottom:1px solid #c6dcd1}
+article{margin:0 0 36px;max-width:47em}
+article p+p{margin-top:10px}
+footer{font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding:20px 0 38px}
+footer button{padding:5px 12px;white-space:nowrap}
+@media(max-width:560px){header{height:62px}nav{gap:12px;font-size:13px}h1{margin-top:26px;font-size:6.5vw;letter-spacing:-.045em}.intro{font-size:15px}.sheet{margin-top:20px}.tabs button{font-size:14px;padding:12px 3px}.tabs span{margin-right:4px;font-size:11px}.track{padding:11px;gap:10px}.play{width:34px}canvas{height:42px}.vote{gap:5px}.vote button{font-size:14px;padding:4px 2px}#reveal{padding:14px}#feedback{font-size:12px}footer{align-items:flex-start}#question{margin-top:16px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#086653"/><path d="M6 14v4m5-8v12m5-16v20m5-14v8m5-6v4" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M21 7v1" stroke="#ff9464" stroke-width="3" stroke-linecap="round"/></svg>听见停顿</strong>
+<nav><a href="#about">实验说明</a><a href="https://github.com/myliu0623/mandarin-narration">GitHub ↗</a></nav></header>
+<main>
+<h1>同一句话，<em>停在哪儿</em>更自然？</h1>
+<p class="intro">戴上耳机听两遍。两版的字音和总时长完全相同，只有停顿的位置变了。</p>
+<section class="sheet" aria-label="三组朗读对听">
+<div class="tabs" role="group" aria-label="选择句子">
+<button><span>01</span>地名</button><button><span>02</span>引语</button><button><span>03</span>章题</button>
+</div>
+<div class="panel">
+<blockquote id="text"></blockquote>
+<p class="hint" id="hint"></p>
+<div id="players"></div>
+<div id="question">哪一版读起来更自然？</div>
+<div class="vote" role="group" aria-labelledby="question"><button>A 更自然</button><button>没听出差别</button><button>B 更自然</button></div>
+<p id="feedback" role="status"></p>
+<div id="reveal" hidden><h2 id="title"></h2><p id="answer"></p>
+<table><thead><tr><th>停顿位置</th><th>A</th><th>B</th></tr></thead><tbody></tbody></table>
+<p id="reason"></p><button id="next">下一组 →</button></div>
+<noscript>试听需要 JavaScript。也可以从 GitHub 下载六条 WAV 逐组比较。</noscript>
+</div>
+</section>
+<article id="about"><h2>为什么只动停顿？</h2>
+<p>做一本长篇有声书时，我发现一个四字专名被拆成了两半。我把中间约 175 毫秒的停顿缩到 85 毫秒，再把省下的时间放回转折处。这样调整之后，章节和字幕还能沿用原来的时码。</p>
+<p>这里的三句由 Qwen3-TTS 基础模型重新合成，未输入真人录音。每组从一条录音出发，把一小段低电平声音移到另一处。表格按 5 毫秒一帧、低于 −38 dBFS 估计停顿，可能包含轻呼吸。</p>
+<p>A、B 顺序随机。你的选择只留在当前页面，没有标准答案。<a href="https://github.com/myliu0623/mandarin-narration/blob/main/RESEARCH.md">查看实验记录和复算方法 ↗</a></p>
+</article>
+</main>
+<footer><span>中文长篇朗读实验 · AI 合成示例</span><button id="reset">重新打乱顺序</button></footer>
+<script>
+const peaks=[[[2,2,2,2,31,42,52,62,84,89,83,84,93,96,86,80,65,60,58,55,33,23,25,32,39,39,36,31,31,32,48,64,67,68,64,60,57,56,55,54,42,39,32,22,12,11,8,5,6,4,4,23,34,44,58,62,67,66,62,49,42,44,53,54,54,54,40,38,32,40,69,75,81,80,71,58,51,39,39,47,53,64,55,60,63,53,45,50,42,42,45,49,57,63,58,56,58,55,55,57,56,51,33,16,14,14,14,6,5,6,3,2,2,1,32,39,64,85,76,70,64,53,51,50,45,35,43,58,30,36,43,53,57,58,37,30,30,24,26,24,13,30,34,39,55,69,66,67,57,54,51,48,43,29,12,8,7,4,0,0],[2,2,2,2,31,42,52,62,84,89,83,84,93,96,86,80,65,60,58,55,33,23,25,32,39,39,36,31,31,32,48,64,67,68,64,60,57,56,55,54,42,39,32,22,12,11,8,5,6,6,6,3,2,4,3,23,32,43,58,62,65,67,62,49,42,44,44,54,54,54,40,38,32,40,69,75,81,80,71,64,51,39,39,47,53,64,55,60,63,54,45,50,42,42,45,46,57,63,58,56,58,55,55,57,57,52,38,18,14,14,14,7,5,1,32,39,64,85,76,70,64,53,51,50,45,35,43,58,30,36,43,53,57,58,37,30,30,24,26,24,13,30,34,39,55,69,66,67,57,54,51,48,43,29,12,8,7,4,0,0]],[[9,8,10,9,10,36,48,65,71,73,74,65,61,60,51,37,21,51,72,92,90,91,77,71,74,71,69,67,75,68,73,71,68,68,39,31,50,37,35,59,63,62,56,55,54,52,55,62,66,68,67,64,57,54,47,45,43,39,25,16,11,11,9,9,9,9,7,8,10,24,53,88,87,86,81,80,48,19,33,25,25,65,67,70,68,64,57,46,40,33,59,71,79,79,73,72,66,55,43,26,14,11,10,8,9,8,9,9,8,9,10,10,9,10,9,14,9,9,10,10,26,14,9,22,35,61,83,91,84,76,65,63,70,77,67,60,53,36,57,64,95,86,79,51,39,25,13,11,10,79,94,96,93,87,77,62,44,27,21,8],[9,8,10,9,10,36,48,65,71,73,74,65,61,60,51,37,21,51,72,92,90,91,77,71,74,71,69,67,75,68,73,71,68,68,39,31,50,37,35,59,63,62,56,55,54,52,55,62,66,68,67,64,57,54,47,45,43,39,25,16,11,11,9,9,9,8,9,9,8,9,9,10,9,10,9,9,6,8,10,35,57,88,87,85,81,80,47,19,33,25,36,65,68,70,68,64,54,46,40,32,59,71,79,79,73,72,65,55,39,25,14,11,10,8,9,14,9,9,10,10,26,14,9,22,35,61,83,91,84,76,65,63,70,77,67,60,53,36,57,64,95,86,79,51,39,25,13,11,10,79,94,96,93,87,77,62,44,27,21,8]],[[70,88,88,81,77,75,74,72,68,38,53,96,93,94,80,59,44,34,7,6,3,1,1,1,1,6,2,1,1,1,1,1,1,1,0,1,1,50,51,35,58,50,40,43,41,40,57,58,52,47,47,77,74,62,48,46,40,44,47,49,88,93,93,91,72,83,49,38,18,9,5,5,2,2,1,6,22,7,3,5,1,13,69,91,54,52,48,46,46,73,37,58,64,62,58,41,33,23,6,6,3,3,2,7,2,4,6,9,10,10,10,8,15,52,74,70,76,62,57,33,32,79,90,65,71,71,55,57,51,48,50,47,22,8,22,57,69,93,94,55,63,67,66,64,63,26,30,67,61,58,68,84,92,79,54,68,69,31,10,1],[70,88,88,81,77,75,74,72,68,38,53,96,93,94,80,59,44,34,7,6,3,1,1,1,1,0,1,1,51,50,30,58,50,39,43,38,40,57,58,52,47,45,77,74,54,48,46,43,46,47,50,88,93,93,79,79,83,49,29,12,9,5,4,2,1,1,6,2,1,1,1,1,2,2,1,6,22,7,3,5,1,13,69,91,54,52,48,46,46,73,37,58,64,62,58,41,33,23,6,6,3,3,2,7,2,4,6,9,10,10,10,8,15,52,74,70,76,62,57,33,32,79,90,65,71,71,55,57,51,48,50,47,22,8,22,57,69,93,94,55,63,67,66,64,63,26,30,67,61,58,68,84,92,79,54,68,69,31,10,1]]];
+const cases=[
+ {text:"这一次，我们在人民广场见。",hint:"留意“人民广场”四个字能不能连成一个地名。",amount:90,from:"“人民”和“广场”之间",to:"“这一次”后",lengths:[175,165],duration:3.48,reason:"词内停顿缩短了，原来的语调仍在。如果听起来还是像分成了两个词，可以换整句重读。"},
+ {text:"雨终于停了。外婆说，咱们走吧。",hint:"听一听，前面的叙述在哪里收住，谁接着开口？",amount:240,from:"“外婆说”后",to:"“雨终于停了”后",lengths:[495,260],duration:3.86,reason:"给上一句话留出收尾的时间，试试能不能让“外婆说”和她说的话更像一句。这里只量第一段连续低电平。"},
+ {text:"第一章，春天的来信。清晨，门缝里多了一封信。",hint:"如果不看文字，听到哪儿会觉得正文开始了？",amount:340,from:"“第一章”后",to:"“春天的来信”后",lengths:[745,525],duration:5.96,reason:"把章号与标题读得更紧，再让标题和正文拉开一点。喜欢哪种节奏，取决于你想怎样听这本书。"}
+];
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const tabs=all(".tabs button"), votes=all(".vote button"), player=new Audio();
+const icon=on=>'<svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" d="'+(on?'M5 3h3v14H5zm7 0h3v14h-3z':'M5 2l13 8-13 8z')+'"/></svg>';
+let state=[],index=0,current=-1,tracks=[],ticket=0;
+function shuffle(){
+ state=cases.map(()=>({flip:Math.random()<.5?0:1,heard:[false,false],choice:null}));
+ show(0);
+}
+function draw(){
+ tracks.forEach((button,j)=>{
+  const canvas=button.querySelector("canvas"), ctx=canvas.getContext("2d");
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=Math.max(1,Math.round(canvas.clientWidth*dpr));canvas.height=Math.round(canvas.clientHeight*dpr);
+  const values=peaks[index][j^state[index].flip], w=canvas.width, h=canvas.height;
+  const percent=current===j?player.currentTime/cases[index].duration:0;
+  const bars=Math.min(values.length,Math.max(1,Math.floor(w/(3*dpr))));
+  for(let i=0;i<bars;i++){
+   const y=Math.max(...values.slice(Math.floor(i*values.length/bars),Math.floor((i+1)*values.length/bars)));
+   const high=Math.max(2*dpr,y*h/100);
+   ctx.fillStyle=i/bars<percent?"#d76033":"#398674";
+   ctx.fillRect(i*w/bars,(h-high)/2,Math.max(1,w/bars*.64),high);
+  }
+  const active=current===j && !player.paused;
+  button.classList.toggle("playing",active);
+  if(button.dataset.active!==String(active)){
+   button.dataset.active=String(active);
+   button.querySelector(".play").innerHTML=icon(active);
+   button.setAttribute("aria-label",(active?"暂停 ":"播放 ")+(j?"B":"A"));
+  }
+ });
+}
+function stop(){ticket++;player.pause();current=-1;draw()}
+function update(){
+ const s=state[index], item=cases[index], done=s.choice!==null;
+ votes.forEach((b,i)=>{b.disabled=done||!s.heard.every(Boolean);b.classList.toggle("chosen",s.choice===i)});
+ $("#feedback").textContent=done?"已揭晓，可以重听两版。":s.heard.every(Boolean)?"选一项，看看停顿移到了哪里。":s.heard.some(Boolean)?"再听完另一版就可以投票。":"两版都听完后可以选择。顺序随机，结果只在本页显示。";
+ $("#reveal").hidden=!done;
+ if(done){
+  $("#title").textContent=(s.flip?"A":"B")+" 版移动了 "+item.amount+" 毫秒";
+  $("#answer").textContent="从"+item.from+"挪到"+item.to+"。";
+  $("tbody").innerHTML=[item.from,item.to].map((label,i)=>{
+   const n=item.lengths[i],m=n+(i?1:-1)*item.amount;
+   return '<tr><td>'+label+'</td><td>'+(s.flip?m:n)+' ms</td><td>'+(s.flip?n:m)+' ms</td></tr>';
+  }).join("");
+  $("#reason").textContent=item.reason;
+  $("#next").textContent=index===2?"回到第一组 ↑":"下一组 →";
+ }
+}
+function show(i){
+ stop();index=i;
+ tabs.forEach((tab,k)=>{tab.classList.toggle("active",i===k); tab.setAttribute("aria-pressed",i===k)});
+ $("#text").textContent=cases[i].text;$("#hint").textContent=cases[i].hint;
+ $("#players").innerHTML=["A","B"].map(name=>'<button class="track"><span class="play"></span><b>'+name+'</b><canvas aria-hidden="true"></canvas><small>'+cases[i].duration.toFixed(2)+' s</small></button>').join("");
+ tracks=all(".track");
+ tracks.forEach((button,j)=>button.onclick=async()=>{
+  const t=++ticket;
+  if(j===current&&!player.paused){player.pause();draw();return}
+  if(j!==current){
+   player.pause();current=j;
+   player.src="audio/"+(index+1)+"-"+((j^state[index].flip)?"moved":"source")+".wav";
+  }
+  try{await player.play();if(t===ticket)draw()}
+  catch(e){if(t===ticket){stop();$("#feedback").textContent="音频没有加载成功，请刷新或检查 audio 文件夹。"}}
+ });
+ update();draw();
+}
+player.onended=()=>{if(current>=0){state[index].heard[current]=true;current=-1;draw();update()}};
+player.ontimeupdate=draw;player.onpause=draw;
+tabs.forEach((b,i)=>b.onclick=()=>show(i));
+votes.forEach((b,i)=>b.onclick=()=>{state[index].choice=i;update();$("#reveal").scrollIntoView({block:"nearest"})});
+$("#next").onclick=()=>{show((index+1)%3);$(".sheet").scrollIntoView({block:"start"});tabs[index].focus({preventScroll:true})};
+$("#reset").onclick=()=>{shuffle();$(".sheet").scrollIntoView({block:"start"})};
+window.addEventListener("resize",draw);shuffle();
+</script>
+</body></html>

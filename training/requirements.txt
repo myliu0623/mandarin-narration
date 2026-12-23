@@ -1,0 +1,8 @@
+qwen-tts==0.1.1
+transformers==4.57.3
+safetensors==0.7.0
+torch>=2.5
+soundfile
+scipy
+numpy
+gguf
